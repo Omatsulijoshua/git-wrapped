@@ -1,4 +1,12 @@
-# Git Wrapped: Rewind visual identity
+# Public design selection
+
+**Classic is the default public design.** The original layout, colours, and logo have been restored. The Rewind redesign remains available as a complete alternative. The owner can preview and publish either option from `/admin/appearance` without deploying code.
+
+Variant components live in `src/designs/classic/` and `src/designs/rewind/`. Component facades select the server-declared design before React renders. The Worker reads the durable `landingDesign` setting and injects an allowlisted identifier into HTML. Local development reads `/api/site-config`. Rewind CSS loads only when selected; mobile usability styles are shared. All public pages and share renders use the chosen identity, while the admin dashboard remains consistent.
+
+No data migration is required: the selection uses the existing settings table. With no setting, unavailable storage, or an invalid stored value, public pages fall back to Classic. Admin publishing still requires working durable storage.
+
+## Rewind visual identity
 
 The redesign replaces the original festival/neo-brutalist presentation with a clear editorial interface: cool white backgrounds, midnight typography, electric indigo, and soft ice/peach accents. The brand name remains Git Wrapped.
 

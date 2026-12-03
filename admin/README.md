@@ -55,3 +55,9 @@ Never put secrets in Git. The local Vite API strips incoming platform identity h
 Run `npm run check`, `npm run build`, then `npm test`. The admin suite covers authorization, CSRF, role boundaries, story intent deduplication, snapshot preview exclusion, published/draft isolation, ad cap/pause/click behavior, daily event deduplication, retention, timezone/DST, and CSV formula escaping.
 
 See [plan2.md](./plan2.md) for the full product roadmap. Advanced report jobs, historical renderer hosting, payments, and automatic maintenance remain explicit extensions rather than completed integrations.
+
+## Choose the public design
+
+Open **Admin → Website appearance** (`/admin/appearance`). Choose **Classic** for the original design or **Rewind** for the redesign, then press **Use … for visitors**. Classic is the default. Both complete designs and their original logos are retained in `src/designs/` and `public/brand/`.
+
+Owner-only preview links open each design without publishing it or recording landing-page engagement. A preview URL does not let an anonymous visitor override the published UI. The database setting applies when a visitor opens or refreshes a public page; existing open pages keep their UI until refreshed. Admin styling does not change. Publishing is audited, permission/CSRF checked, and rejects stale changes from another session. Mobile usability improvements remain available with either design.

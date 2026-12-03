@@ -2,7 +2,7 @@
 
 A website to show your Git Wrapped for the year.
 
-Turn a public GitHub profile into a year-in-code story, explore contribution patterns, customize a summary card, and compare your activity with a friend. This project began from the flows of [git-wrapped.com](https://git-wrapped.com/) and now has its own Rewind visual identity, custom folded-code logo, and redesigned public and admin interfaces. It supports the 2026, 2025, and 2024 editions. See [DESIGN.md](./DESIGN.md) for the design system.
+Turn a public GitHub profile into a year-in-code story, explore contribution patterns, customize a summary card, and compare your activity with a friend. This project began from the flows of [git-wrapped.com](https://git-wrapped.com/) and offers the original Classic design (default) plus the Rewind redesign with a custom folded-code logo. The owner can choose the live public UI in Admin → Website appearance. It supports the 2026, 2025, and 2024 editions. See [DESIGN.md](./DESIGN.md) for the design system.
 
 **Live deployment:** [year-in-code-joshua.carvedgerbil8.chatgpt.site](https://year-in-code-joshua.carvedgerbil8.chatgpt.site). The Site currently uses public access.
 

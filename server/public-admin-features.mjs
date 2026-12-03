@@ -1,5 +1,7 @@
+import {publicAppearance} from './design.mjs';
 import {HttpError,one,rows,execute,body,text,id,now,json,sameOrigin,parse} from './admin/common.mjs';import {authorize,limit} from './admin/security.mjs';import {settings} from './analytics/context.mjs';import {range,dayKey,addDay} from './analytics/time.mjs';
 export async function publicAdminFeatures(request,env){const url=new URL(request.url),path=url.pathname;
+ if(path==='/api/site-config'&&request.method==='GET')return json({landingDesign:(await publicAppearance(env)).design});
  if(path.startsWith('/api/media/')&&request.method==='GET'){const mediaId=path.split('/').at(-1),asset=await one(env,'SELECT * FROM media WHERE id=?',mediaId);if(!asset)throw new HttpError(404,'Image not found.');const published=await one(env,'SELECT id FROM creative_revisions WHERE payload LIKE ? LIMIT 1','%"mediaId":"'+mediaId+'"%');if(!published)await authorize(request,env,'ads');const data=Array.isArray(asset.data)?new Uint8Array(asset.data):asset.data;return new Response(data,{headers:{'content-type':asset.mime,'cache-control':published?'public,max-age=31536000,immutable':'no-store','x-content-type-options':'nosniff'}})}
  if(path==='/api/generated')return json({total_count:(await one(env,'SELECT COUNT(*) count FROM profiles')).count},200,{'cache-control':'public,max-age=15'});
  if(path==='/api/github/wrapped-recent'){const config=await settings(env);return json({users:config.publicRecent?(await rows(env,'SELECT login FROM profiles ORDER BY last_seen DESC LIMIT 20')).map(p=>p.login):[]})}

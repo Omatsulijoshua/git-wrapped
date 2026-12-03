@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="19" fill="#4C56F5"/><path d="m26 15-14 17 14 17h10L22 32l14-17H26Z" fill="#fff"/><path d="m38 15 14 17-14 17H28l14-17-14-17h10Z" fill="#A8EFE8"/><path d="m32 20 10 12-10 12-10-12 10-12Z" fill="#fff" fill-opacity=".25"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 66 66" width="64" height="64">
+  <g transform="rotate(-8 32 32)">
+    <rect x="9.5" y="9.5" width="48" height="48" rx="12" fill="#0B0B0B"/>
+    <rect x="6.5" y="6.5" width="48" height="48" rx="12" fill="#D4FF3F" stroke="#0B0B0B" stroke-width="2.5"/>
+    <g fill="none" stroke="#0B0B0B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24.5 37.5 C20 35.8 18 32 18 28.2 C18 25.6 18.9 23.6 20.2 22.2 L20.2 15.8 L25.4 18.9 C27 18.4 28.9 18.1 30.5 18.1 C32.1 18.1 34 18.4 35.6 18.9 L40.8 15.8 L40.8 22.2 C42.1 23.6 43 25.6 43 28.2 C43 32 41 35.8 36.5 37.5"/>
+      <path d="M26.6 37.6 C25.9 38.6 25.6 39.6 25.6 41 L25.6 46"/>
+      <path d="M34.4 37.6 C35.1 38.6 35.4 39.6 35.4 41 L35.4 46"/>
+      <path d="M16.4 39.2 C18.6 39 20.1 40.6 21.6 42 C22.9 43.2 24.2 43.6 25.6 43.5"/>
+    </g>
+  </g>
+</svg>

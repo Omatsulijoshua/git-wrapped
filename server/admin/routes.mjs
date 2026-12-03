@@ -1,10 +1,11 @@
+import {appearance,DESIGNS} from '../design.mjs';
 import {HttpError,body,json,one,rows,execute,stmt,db,now,id,parse,changed,audit,identity,csv,pagination,text,sameOrigin} from './common.mjs';import {authorize,csrf,limit} from './security.mjs';import {overview,directory,storyList,campaigns} from './queries.mjs';import {campaign,saveCampaign,campaignAction,PLACEMENTS} from './ads.mjs';import {uploadMedia,deleteMedia} from './media.mjs';import {settings} from '../analytics/context.mjs';import {validTimezone} from '../analytics/time.mjs';import {cleanup} from './retention.mjs';
 export async function adminApi(request,env,rendererVersion){
  const url=new URL(request.url),parts=url.pathname.split('/').filter(Boolean),section=parts[2],target=parts[3]?decodeURIComponent(parts[3]):null,action=parts[4],method=request.method;
  if(section==='session'&&method==='GET'){
   try{const actor=await authorize(request,env);return json({authenticated:true,actor:{id:actor.id,name:actor.name,email:actor.email,role:actor.role},csrfToken:await csrf(env,actor.id),storageReady:true,rendererVersion})}catch(e){if([401,403,503].includes(e.status))return json({authenticated:false,identityPresent:!!identity(request),storageReady:e.status!==503,error:e.message,signInUrl:'/signin-with-chatgpt?return_to=%2Fadmin',signOutUrl:'/signout-with-chatgpt?return_to=%2Fadmin'});throw e}
  }
- const permission=['users','profiles','analytics'].includes(section)?'analytics':section==='stories'?'stories':['ads','placements','media'].includes(section)?'ads':section==='settings'?'settings':section==='team'?'team':section==='inquiries'?'inquiries':section==='audit'?'audit':section==='reports'?(url.searchParams.get('type')==='ads'?'ads':'export'):'read';
+ const permission=['users','profiles','analytics'].includes(section)?'analytics':section==='stories'?'stories':['ads','placements','media'].includes(section)?'ads':['settings','appearance'].includes(section)?'settings':section==='team'?'team':section==='inquiries'?'inquiries':section==='audit'?'audit':section==='reports'?(url.searchParams.get('type')==='ads'?'ads':'export'):'read';
  const actor=await authorize(request,env,permission);if(!['GET','HEAD'].includes(method))await limit(request,env,'admin:'+actor.id,90);
  if(['overview','analytics'].includes(section)&&method==='GET')return json(await overview(env,url));
  if(['users','profiles'].includes(section)&&method==='GET'){
@@ -27,6 +28,18 @@ export async function adminApi(request,env,rendererVersion){
  }
  if(section==='placements'){
   const config=await settings(env);if(method==='GET')return json({placements:config.placements});if(method==='PUT'){const input=await body(request);if(!input.placements||Object.keys(input.placements).some(k=>!PLACEMENTS.includes(k)||typeof input.placements[k]!=='boolean'))throw new HttpError(400,'Invalid placement settings.');const placements={...config.placements,...input.placements};await execute(env,"INSERT INTO settings(key,value,updated_at) VALUES('placements',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at",JSON.stringify(placements),now());await audit(env,actor.id,'placements.updated','placements',{placements});return json({placements})}
+ }
+ if(section==='appearance'){
+  if(method==='GET')return json(await appearance(env));
+  if(method==='PUT'){
+   const input=await body(request),current=await appearance(env);
+   if(!DESIGNS.includes(input.design)||!Object.hasOwn(input,'revision')||Object.keys(input).some(k=>!['design','revision'].includes(k)))throw new HttpError(400,'Choose Classic or Rewind and reload the current configuration.');
+   if(input.revision!==current.revision)throw new HttpError(409,'Another admin changed the design. Reload before saving.');
+   const timestamp=new Date(Math.max(Date.now(),current.revision?Date.parse(current.revision)+1:0)).toISOString(),result=current.revision?await execute(env,"UPDATE settings SET value=?,updated_at=? WHERE key='landingDesign' AND updated_at=?",JSON.stringify(input.design),timestamp,current.revision):await execute(env,"INSERT OR IGNORE INTO settings(key,value,updated_at) VALUES('landingDesign',?,?)",JSON.stringify(input.design),timestamp);
+   if(!changed(result))throw new HttpError(409,'Another admin changed the design. Reload before saving.');
+   await audit(env,actor.id,'appearance.published','landingDesign',{from:current.design,to:input.design});
+   return json(await appearance(env));
+  }
  }
  if(section==='settings'){
   if(method==='GET')return json(await settings(env));
