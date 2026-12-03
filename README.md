@@ -4,7 +4,7 @@ A website to show your Git Wrapped for the year.
 
 Turn a public GitHub profile into a year-in-code story, explore contribution patterns, customize a summary card, and compare your activity with a friend. This project recreates the visual direction and main flows of [git-wrapped.com](https://git-wrapped.com/), with support for the 2026, 2025, and 2024 editions.
 
-**Private deployment:** [year-in-code-joshua.carvedgerbil8.chatgpt.site](https://year-in-code-joshua.carvedgerbil8.chatgpt.site). Access is restricted to the owner; this is not a publicly accessible demo.
+**Live deployment:** [year-in-code-joshua.carvedgerbil8.chatgpt.site](https://year-in-code-joshua.carvedgerbil8.chatgpt.site). The Site currently uses public access.
 
 > The main application is implemented, but this is not a certified pixel-identical clone. Payments, durable analytics, and server-rendered PNG social previews remain integration work. See [Current limitations](#current-limitations) and the implementation roadmap in [plan.md](./plan.md).
 
@@ -48,6 +48,18 @@ Turn a public GitHub profile into a year-in-code story, explore contribution pat
 - Share links for X, Facebook, LinkedIn, WhatsApp, Reddit, and Threads.
 - Copy profile links, GitHub README Markdown, HTML embeds, or direct image URLs.
 
+### Growth and personal milestones
+
+- Open **Growth & milestones** from a story summary, or find the growth section on a public profile.
+- Compare adjacent editions using **Same dates** (the default) or **Full calendars**.
+- See changes in contributions, active days, longest streak, and active-day percentage.
+- Treat a zero baseline as **New activity**, rather than displaying an infinite growth percentage.
+- View language estimates with an explicit historical-data caveat; all-time stars are excluded from annual growth.
+- Highlight the first active day in the selected year, busiest day, strongest seven-day window, and biggest comeback after at least seven observed quiet days.
+- Download a growth card in Story, Square, or Wide PNG format, or copy a profile link that preserves the selected comparison period.
+
+Comparison dates use the shared calendar cutoff. Leap days, unavailable calendars, missing dates, ties, and zero activity have explicit handling. Comebacks require complete recorded quiet days; missing data is not treated as inactivity.
+
 ### Comparisons and other pages
 
 - Challenge another developer through a one-user comparison link.
@@ -72,7 +84,7 @@ Some surfaces have deliberate fallback states while their integrations are unfin
 | Server | Cloudflare Worker with the standard Fetch API |
 | Production packaging | esbuild plus a custom asset bundler |
 | Tests | Node.js built-in test runner |
-| Current hosting | Private Codex Site |
+| Current hosting | Codex Site |
 
 The application uses a React single-page frontend with a Worker API. Although the planning document discusses Next.js as an option, the implemented project uses Vite and a Worker.
 
@@ -136,7 +148,7 @@ No token is required for the bundled account fixtures or demo. There are no Stri
 
 ### Hosting identity
 
-[.openai/hosting.json](./.openai/hosting.json) identifies the existing private Site. It contains a project identifier, not an API token.
+[.openai/hosting.json](./.openai/hosting.json) identifies the existing Site. It contains a project identifier, not an API token.
 
 Preserve that identity when updating the existing deployment. If creating a separate hosted project, configure its own Site identity rather than deploying to the original owner's Site.
 
@@ -219,6 +231,7 @@ The same API implementation is called by Vite's development middleware and the p
 | `GET /api/github/wrapped-recent` | Recent usernames from this Worker instance |
 | `GET /api/generated` | Count of distinct usernames seen by this Worker instance |
 | `GET /api/live` | Recently active profile count and currently empty aggregate arrays |
+| `GET /api/github/avatar?url={avatarUrl}&username={username}` | Same-origin avatar image with initials fallback; only validated GitHub avatar URLs are accepted |
 | `GET /api/geo` | Country/city values when the hosting request provides them |
 
 ### Profile response shape
@@ -270,7 +283,7 @@ Production request → server/worker.mjs
 ```text
 .
 ├── .env.example                 # Optional server configuration names
-├── .openai/hosting.json          # Existing private Site identity
+├── .openai/hosting.json          # Existing Site identity
 ├── index.html                   # Vite HTML entry
 ├── package.json
 ├── package-lock.json
@@ -286,12 +299,14 @@ Production request → server/worker.mjs
 │   └── build-worker.mjs         # Embeds assets and bundles the Worker
 ├── server/
 │   ├── api.mjs                  # Provider, fixture, cache, and image endpoints
+│   ├── avatar.mjs               # Allowlisted same-origin avatar proxy/fallback
 │   └── worker.mjs               # Production Fetch handler
 ├── src/
 │   ├── main.tsx                 # Application entry, routes, and error boundary
 │   ├── Landing.tsx
 │   ├── Story.tsx
 │   ├── Cards.tsx
+│   ├── YearReview.tsx            # Growth, milestones, and downloadable growth cards
 │   ├── Profile.tsx
 │   ├── Globe.tsx
 │   ├── Shared.tsx
@@ -299,8 +314,12 @@ Production request → server/worker.mjs
 │   ├── style.css
 │   └── lib/
 │       ├── client.ts           # Client fetching, navigation, and shared helpers
-│       └── stats.mjs           # Pure derivation, ranking, and scoring functions
+│       ├── stats.mjs           # Pure derivation, ranking, and scoring functions
+│       ├── insights.mjs        # Matched periods, deltas, and personal milestones
+│       └── export.ts           # Stable image cloning and PNG export
 ├── tests/
+│   ├── growth-card.test.mjs      # Server-rendered growth-card checks for all formats
+│   ├── insights.test.mjs         # Growth, milestones, and avatar security/fallback
 │   ├── stats.test.mjs
 │   └── worker.test.mjs
 ├── tsconfig.json
@@ -387,7 +406,7 @@ Comparisons award one point per higher value across total contributions, longest
 
 `src/Cards.tsx` contains the shared card and composition components. The same designs are reused by story summaries, profile galleries, and browser exports.
 
-Downloads wait for fonts and rasterize the selected design with `html-to-image`. Remote avatar availability and browser CORS behavior can affect the output. The UI exposes preparing/error states.
+Downloads use an attached, unscaled clone with animations disabled, wait for fonts and image decoding with bounded timeouts, and rasterize the selected design with `html-to-image`. GitHub avatars use a same-origin allowlisted proxy; failed images fall back to initials. Temporary clones are cleaned up on success or failure. The UI exposes preparing/error states. Actual cross-browser download verification remains outstanding.
 
 The separate social/embed endpoints return **1200 × 630 SVG** compositions. They are not the same renderer as the PNG download layouts. Their current SVG output does not reproduce all card styles/palette combinations, and platforms requiring PNG Open Graph images may not display them. Browser PNG export and social-image rendering should be tested separately.
 
@@ -413,9 +432,9 @@ The resulting Worker default-exports an object with a `fetch(request, env, ctx)`
 
 The current build embeds assets directly, including the local fonts and shortened music loops. Consider external asset storage if future assets increase the Worker bundle beyond the hosting platform's size limits.
 
-### Existing private Site
+### Existing Site
 
-Use the Site identity in `.openai/hosting.json`, push the exact source commit, and publish its matching build through the Sites workflow. Preserve the existing owner-only access unless an access change is explicitly intended.
+Use the Site identity in `.openai/hosting.json`, push the exact source commit, and publish its matching build through the Sites workflow. Preserve the Site’s current access policy unless an access change is explicitly intended.
 
 For the archive layout used by the current deployment:
 
@@ -437,7 +456,7 @@ The recorded implementation validation passed:
 
 - TypeScript checks.
 - Production frontend/Worker build.
-- Eight Node tests covering statistics, API responses, and built-Worker behavior.
+- Eighteen Node tests covering statistics, API responses, and built-Worker behavior.
 - A live public GitHub lookup for another account in the managed environment.
 
 The fixture test checks the 2026 reference account against:
@@ -454,7 +473,7 @@ The fixture test checks the 2026 reference account against:
 | Rank / power | Top 1% / Sage Mode |
 | Language percentages | 55%, 17%, 16%, 6%, 6% |
 
-Tests also exercise language rounding, missing-day/tied streaks, equal-user comparisons, the recorded 4–0 comparison, invalid input, archive selection, SVG image dimensions, production routes, aliases, fonts/audio assets, metadata, sitemap, robots, and 404 responses.
+Tests also exercise matched date windows, zero baselines, leap years, missing-date comeback detection, strongest weeks, avatar host validation/fallback, language rounding, missing-day/tied streaks, equal-user comparisons, the recorded 4–0 comparison, invalid input, archive selection, SVG image dimensions, production routes, aliases, fonts/audio assets, metadata, sitemap, robots, and 404 responses.
 
 ### Browser verification status
 
@@ -531,7 +550,7 @@ Wait for assets/fonts, retry, check the remote image request and browser console
 
 ### A shared link has no preview on a social platform
 
-The current social-image endpoint returns SVG. Some social crawlers require a publicly accessible PNG/JPEG, and the current Site is owner-private. A production social-sharing rollout needs compatible server image rendering and an intentional access policy.
+The current social-image endpoint returns SVG. Some social crawlers require a publicly accessible PNG/JPEG, and previews also depend on the Site’s current access policy. A production social-sharing rollout needs compatible server image rendering and an intentional access policy.
 
 ### Sponsor information disappears on another device
 
