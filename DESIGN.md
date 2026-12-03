@@ -1,0 +1,28 @@
+# Git Wrapped: Rewind visual identity
+
+The redesign replaces the original festival/neo-brutalist presentation with a clear editorial interface: cool white backgrounds, midnight typography, electric indigo, and soft ice/peach accents. The brand name remains Git Wrapped.
+
+## Brand assets
+
+- `public/brand/logo.svg`: original folded-code mark, combining mirrored code brackets and the idea of wrapping a year into one object. Used in navigation, favicon, story chrome, admin sign-in, and exported cards.
+- `public/brand/wordmark.svg`: portable horizontal brand lockup.
+- Inter is the principal interface and display typeface. Mono is used for edition labels and supporting data.
+- Core palette: midnight `#171C35`, cloud `#F7F8FC`, indigo `#4C56F5`, ice `#A8EFE8`, peach `#FFB4A0`, lilac `#D4C8FF`, apricot `#FFC993`.
+
+## Experience
+
+The homepage leads with a concrete example of a real profile, then introduces story playback, growth insights, four interactive card previews, featured public profiles, comparisons, the live globe, archives, and a final generation form. Sample cards use the existing read-only profile endpoint and do not create story runs.
+
+Shared navigation, responsive menus, footer, forms, profile downloads, embeds, comparison results, guide, sponsorship inquiry form, 2024/2025 archives, story player, growth cards, and admin controls use the new identity. Stored data, permissions, tracking, snapshots, campaign publishing, and routes are preserved. Recorded stories continue to show the renderer fidelity label when viewed after a renderer change.
+
+The public globe now renders the actual available country, source, and device segments returned by the existing API. No third-party analytics attribution or invented traffic feed is shown.
+
+## Maintenance
+
+- Existing component geometry remains in `src/style.css`; the new design layer and responsive layouts live in `src/redesign.css`.
+- Fixed export canvases remain 342 × 608 for stories, with the existing square/wide output formats. Keep export styling separate from responsive page layouts.
+- Admin styles remain scoped in `src/admin/admin.css` so public presentation does not change authorization or workspace behavior.
+- The server SVG share renderer uses the same palette and logo geometry.
+- Public placement creatives retain the colors entered by the advertiser.
+
+Validation: TypeScript, production build, and the existing full test suite. Interactive visual/browser QA remains unverified while the managed preview relay cannot open its browser port.
