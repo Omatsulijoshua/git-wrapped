@@ -499,11 +499,11 @@ Use the browser journeys in [plan.md](./plan.md) to verify:
 | Saved profiles | Bundled snapshots take precedence over live fetching |
 | 2024 reference account | Calendar reconstructed from limited recorded evidence |
 | Live GitHub adapter | First 100 repositories only; language estimates differ from the reference's weighted backend; relies on public calendar HTML |
-| API credentials | Optional production token supported; local middleware does not yet forward environment configuration |
+| API credentials | Optional production token supported; local middleware forwards server-only environment configuration |
 | Concurrency | No in-flight request deduplication or durable cache |
-| Live counters | Worker-instance memory only; reset with instance lifecycle and are not globally aggregated |
+| Live counters | D1-backed visitor/session and profile counts; tracking begins at this release |
 | Globe statistics | Country/source/device aggregates use durable sessions; retention limits apply, and no fabricated live activity feed is shown |
-| Sponsor inquiry | Browser-local saving only; no server submission or delivery workflow |
+| Sponsor inquiry | Durable server inbox with status and notes; no automatic email delivery |
 | Payments | Checkout, reservation, verified payment webhooks, fulfillment, and weekly sponsor reports are not connected |
 | Social images | SVG rather than PNG; separate simplified renderer with limited design/palette support |
 | Archives | Older visual treatment implemented, but some original transitions and additional legacy summary behavior still need parity checks |
