@@ -1,5 +1,7 @@
 # GitHub Wrapped recreation
 
+A website to show your Git Wrapped for the year.
+
 A responsive recreation of git-wrapped.com, based on the inspection and phased plan in `plan.md`.
 
 ## Run
