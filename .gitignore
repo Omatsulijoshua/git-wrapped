@@ -5,3 +5,5 @@ dist/
 server/assets.generated.mjs
 *.zip
 *.tar.gz
+.local/
+.dev.vars*

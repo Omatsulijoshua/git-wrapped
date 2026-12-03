@@ -6,7 +6,7 @@ Turn a public GitHub profile into a year-in-code story, explore contribution pat
 
 **Live deployment:** [year-in-code-joshua.carvedgerbil8.chatgpt.site](https://year-in-code-joshua.carvedgerbil8.chatgpt.site). The Site currently uses public access.
 
-> The main application is implemented, but this is not a certified pixel-identical clone. Payments, durable analytics, and server-rendered PNG social previews remain integration work. See [Current limitations](#current-limitations) and the implementation roadmap in [plan.md](./plan.md).
+> The main application is implemented, but this is not a certified pixel-identical clone. Payments and server-rendered PNG social previews remain integration work. The durable admin dashboard is documented in [admin/README.md](./admin/README.md). See [Current limitations](#current-limitations) and the implementation roadmap in [plan.md](./plan.md).
 
 ## Contents
 
@@ -69,7 +69,7 @@ Comparison dates use the shared calendar cutoff. Leap days, unavailable calendar
 - View the interactive dotted globe, entry counter, and recent-profile displays.
 - Open the guide, sponsorship form with placement preview, utility pages, sitemap, and robots file.
 
-Some surfaces have deliberate fallback states while their integrations are unfinished. The sponsorship form does not charge users, and analytics are currently temporary rather than database-backed.
+The sponsorship form saves inquiries without charging users. Durable analytics, story snapshots, and advertising controls are available in the protected [admin dashboard](./admin/README.md).
 
 ## Technology
 
@@ -144,7 +144,7 @@ The Worker reads `env.GITHUB_TOKEN`. Configure it through the deployment platfor
 
 **Local development detail:** the current Vite API middleware invokes the adapter with an empty environment object. Creating `.env.local` alone does not pass `GITHUB_TOKEN` into that adapter. Local development therefore uses unauthenticated GitHub requests unless the middleware is extended to supply a server-only environment value.
 
-No token is required for the bundled account fixtures or demo. There are no Stripe, database, or analytics-provider secrets configured in this version.
+No token is required for the bundled account fixtures or demo. Admin storage uses D1. Production requires `APP_SESSION_SECRET` and `ADMIN_OWNER_EMAIL`; see [admin setup](./admin/README.md).
 
 ### Hosting identity
 
@@ -502,7 +502,7 @@ Use the browser journeys in [plan.md](./plan.md) to verify:
 | API credentials | Optional production token supported; local middleware does not yet forward environment configuration |
 | Concurrency | No in-flight request deduplication or durable cache |
 | Live counters | Worker-instance memory only; reset with instance lifecycle and are not globally aggregated |
-| Globe statistics | Country/source/device/feed aggregates and historical range queries are not backed by durable analytics |
+| Globe statistics | Country/source/device aggregates use durable sessions; retention limits apply, and no fabricated live activity feed is shown |
 | Sponsor inquiry | Browser-local saving only; no server submission or delivery workflow |
 | Payments | Checkout, reservation, verified payment webhooks, fulfillment, and weekly sponsor reports are not connected |
 | Social images | SVG rather than PNG; separate simplified renderer with limited design/palette support |
@@ -566,7 +566,7 @@ Inquiry data is stored in browser-local storage. There is no server inbox, share
 6. For UI changes, record desktop/mobile browser verification and inspect actual exported images when export behavior changes.
 7. Document integration requirements and remaining limitations in the pull request.
 
-Good next tasks include browser QA, a production PNG social-image renderer, persistent analytics/cache, better GitHub pagination/language analysis, and server-backed sponsorship/payment workflows.
+Good next tasks include browser QA, a production PNG social-image renderer, a durable GitHub cache, better GitHub pagination/language analysis, and payment workflows.
 
 ## Credits and asset usage
 
@@ -578,3 +578,7 @@ Good next tasks include browser QA, a production PNG social-image renderer, pers
 This is an independent recreation and is not an official GitHub product. Reference logos, sponsor marks, featured images, fonts, and music were included for the requested recreation. Their presence does not establish a sponsorship or permission for unrestricted reuse. Review the relevant asset terms and replace deployment-specific sponsor/contact content before independent distribution.
 
 No project-wide license has been added. Do not assume the upstream API repository's license automatically applies to this entire recreation or to third-party media assets.
+
+## Admin dashboard
+
+Open `/admin` and sign in with the configured owner ChatGPT account. The dashboard includes daily/all-time audience metrics, GitHub profile directories, recorded story previews, dynamic ad management, media, team permissions, audit, CSV reports, and inquiries. See [the owner guide](./admin/README.md) for setup, counting definitions, publishing ads, retention, and operational limitations.
