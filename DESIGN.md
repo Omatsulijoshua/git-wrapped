@@ -26,3 +26,9 @@ The public globe now renders the actual available country, source, and device se
 - Public placement creatives retain the colors entered by the advertiser.
 
 Validation: TypeScript, production build, and the existing full test suite. Interactive visual/browser QA remains unverified while the managed preview relay cannot open its browser port.
+
+## Mobile ergonomics
+
+`src/mobile.css` applies phone and touch refinements without resizing export canvases. Public and admin inputs use 16px text to prevent automatic iOS zoom; key touch targets use 44–50px hit areas. Phone forms and dense insights stack, admin tables scroll in their own labeled regions, and all dashboard statistics remain accessible. Menus support Escape and outside dismissal, with focus containment and inert hidden navigation in the admin drawer.
+
+Story playback observes its actual content box after safe-area padding, uses a reserved toolbar for close controls, and fits both narrow phones and short landscape screens. Bottom sheets scroll independently and respect device insets. Fixed output dimensions and all four card styles remain unchanged. The story layout test covers phone, tablet, desktop, and landscape content boxes.
