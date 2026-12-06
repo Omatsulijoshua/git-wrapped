@@ -7,3 +7,4 @@ server/assets.generated.mjs
 *.tar.gz
 .local/
 .dev.vars*
+.vercel
