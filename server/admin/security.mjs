@@ -12,6 +12,7 @@ export async function csrf(env,userId){const timestamp=String(Date.now());return
 export async function authorize(request,env,permission='read'){
   const person=identity(request);if(!person)throw new HttpError(401,'Sign in to access administration.');
   let member=await one(env,'SELECT * FROM admin_members WHERE id=?',person.id);
+  if(!member&&env.ADMIN_OWNER_EMAIL?.toLowerCase()===person.email)member=await one(env,"SELECT * FROM admin_members WHERE email=? AND role='owner' AND status='active'",person.email);
   if(!member){const invited=await one(env,"SELECT * FROM admin_members WHERE email=? AND status='invited'",person.email);if(invited){await execute(env,"UPDATE admin_members SET id=?,name=?,status='active',updated_at=? WHERE id=? AND status='invited'",person.id,person.name,now(),invited.id);member=await one(env,'SELECT * FROM admin_members WHERE id=?',person.id)}}
   if(!member&&env.ADMIN_OWNER_EMAIL?.toLowerCase()===person.email){
     await db(env).batch([

@@ -1,6 +1,6 @@
 # Admin control room
 
-Open `/admin` on the deployed Site. Sign in with ChatGPT using the owner email configured in `ADMIN_OWNER_EMAIL`. The initial owner is provisioned once, after a verified platform sign-in. The public Site stays public. GitHub profile entry never grants administrative access.
+Open `/admin` on the admin hostname. The Vercel deployment supports owner sign-in with the configured email and password. The password is stored only as a salted PBKDF2 hash in Vercel production environment variables; a signed, HTTP-only session cookie is restricted to the admin host. The admin API still authorizes every operation through the database-backed owner role. The public site stays public. GitHub profile entry never grants administrative access.
 
 ## What is implemented
 
@@ -36,10 +36,12 @@ Cloudflare D1 binding `DB` stores the schema in `db/schema.ts`. Commit generated
 Required production environment variables:
 
 - `APP_SESSION_SECRET`: a random secret of at least 32 characters, stored as a secret in Sites.
-- `ADMIN_OWNER_EMAIL`: verified platform email allowed to bootstrap the first owner.
+- `ADMIN_OWNER_EMAIL`: owner email used by the admin API and Vercel owner login.
+- `ADMIN_PASSWORD_HASH`: Vercel-only `pbkdf2-sha256$iterations$salt$hash` value. Generate/store it as a Vercel secret; never put the password or hash in Git.
+- `ADMIN_SESSION_SECRET`: Vercel-only random secret of at least 32 characters used to sign admin-host session cookies.
 - `GITHUB_TOKEN`: optional, recommended for public GitHub API capacity.
 
-Never put secrets in Git. The local Vite API strips incoming platform identity headers. Admin login requires hosted platform sign-in; there is no local password or fake owner switch. Automated tests simulate trusted server headers against an isolated in-memory database.
+Never put secrets in Git. The local Vite API strips incoming platform identity headers. The Vercel proxy strips client-supplied identity headers and adds trusted owner identity only after validating the signed admin cookie. Deploy changes to `server/admin/security.mjs` with the Sites workflow so the database-backed API can map the configured owner email to its existing owner record. Automated tests simulate trusted server headers against an isolated in-memory database.
 
 ## Operational boundaries
 
