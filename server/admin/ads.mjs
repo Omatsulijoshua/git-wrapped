@@ -47,7 +47,7 @@ export async function chooseAd(env,ctx,placement,edition,runId=null){
 
   // Keep campaign shares close to their configured weights. The default weight of 1
   // gives equal rotation; weighting is applied only among ads still due for this visitor.
-  const totals=await rows(env,"SELECT d.campaign_id,COUNT(*) AS impressions FROM ad_deliveries d JOIN events e ON e.delivery_id=d.id AND e.kind='ad_impression' WHERE d.placement=? GROUP BY d.campaign_id",placement),counts=new Map(totals.map(item=>[item.campaign_id,item.impressions]));
+  const totals=await rows(env,"SELECT campaign_id,COUNT(*) AS impressions FROM events WHERE kind='ad_impression' GROUP BY campaign_id"),counts=new Map(totals.map(item=>[item.campaign_id,item.impressions]));
   const lowestShare=Math.min(...poolForVisitor.map(c=>(counts.get(c.id)||0)/Math.max(1,c.weight))),sharePool=poolForVisitor.filter(c=>(counts.get(c.id)||0)/Math.max(1,c.weight)===lowestShare);
   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ctx.visitorId+':'+(runId||ctx.sessionId)+':'+placement))),ticket=((hash[0]*256+hash[1])/65536)*sharePool.length,selected=sharePool[Math.min(sharePool.length-1,Math.floor(ticket))];
   const deliveryId=id();await execute(env,'INSERT INTO ad_deliveries(id,campaign_id,revision_id,placement,visitor_id,run_id,created_at) VALUES(?,?,?,?,?,?,?)',deliveryId,selected.id,selected.published_revision,placement,ctx.visitorId,runId,time);
