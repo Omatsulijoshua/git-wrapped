@@ -11,5 +11,5 @@
       <circle cx="39" cy="42" r="4" fill="#0B0B0B"/>
     </g>
   </g>
-  <text x="81" y="48" fill="#171C35" font-family="Inter,Arial,sans-serif" font-weight="750" font-size="38" letter-spacing="-2">gitwrapped</text>
+  <text x="81" y="48" fill="#171C35" font-family="Inter,Arial,sans-serif" font-weight="750" font-size="38" letter-spacing="-2">Commit Year</text>
 </svg>
