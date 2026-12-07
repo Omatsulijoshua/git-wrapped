@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {Check,ExternalLink,Save,LayoutTemplate} from 'lucide-react';
 import {adminRequest,useAdminQuery} from './api';
 import {Heading,Notice,QueryState} from './components';
-const designs=[{id:'classic',name:'Classic',description:'The original look: warm paper, bold type, bright green, and the contribution-grid hero.',logo:'/brand/classic-logo.svg'},{id:'rewind',name:'Rewind',description:'The redesign: cool white, electric indigo, a folded-code logo, and editorial story previews.',logo:'/brand/rewind-logo.svg'}];
+const designs=[{id:'classic',name:'Classic',description:'The original look: warm paper, bold type, bright green, the commit-graph logo, and the contribution-grid hero.',logo:'/brand/classic-logo.svg'},{id:'rewind',name:'Rewind',description:'The redesign: cool white, electric indigo, the commit-graph logo, and editorial story previews.',logo:'/brand/rewind-logo.svg'}];
 export default function Appearance(){
  const query=useAdminQuery('/api/admin/appearance'),[selected,setSelected]=useState('classic'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  useEffect(()=>{if(query.data)setSelected(query.data.design)},[query.data]);
