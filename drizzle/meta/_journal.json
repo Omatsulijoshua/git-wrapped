@@ -15,6 +15,13 @@
       "when": 1796324151337,
       "tag": "0001_material_shatterstar",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796682524029,
+      "tag": "0002_advertiser_report_links",
+      "breakpoints": true
     }
   ]
 }

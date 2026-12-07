@@ -1,5 +1,6 @@
 import {appearance,DESIGNS} from '../design.mjs';
 import {HttpError,body,json,one,rows,execute,stmt,db,now,id,parse,changed,audit,identity,csv,pagination,text,sameOrigin} from './common.mjs';import {authorize,csrf,limit} from './security.mjs';import {overview,directory,storyList,campaigns} from './queries.mjs';import {campaign,saveCampaign,campaignAction,PLACEMENTS} from './ads.mjs';import {uploadMedia,deleteMedia} from './media.mjs';import {settings} from '../analytics/context.mjs';import {validTimezone} from '../analytics/time.mjs';import {cleanup} from './retention.mjs';
+import {manageAdvertiserReport} from './advertiser-report.mjs';
 export async function adminApi(request,env,rendererVersion){
  const url=new URL(request.url),parts=url.pathname.split('/').filter(Boolean),section=parts[2],target=parts[3]?decodeURIComponent(parts[3]):null,action=parts[4],method=request.method;
  if(section==='session'&&method==='GET'){
@@ -17,6 +18,7 @@ export async function adminApi(request,env,rendererVersion){
   const {snapshot,...metadata}=run;return json({run:{...metadata,snapshotAvailable:!!parse(snapshot,{})?.current,preferences:parse(run.preferences,{})},events:(await rows(env,'SELECT kind,properties,created_at FROM events WHERE run_id=? ORDER BY created_at LIMIT 250',target)).map(e=>({...e,properties:parse(e.properties,{})}))});
  }
  if(section==='ads'){
+  if(target&&action==='report'&&['GET','POST','DELETE'].includes(method))return await manageAdvertiserReport(request,env,actor,target,method);
   if(method==='GET')return json(target?await campaign(env,target):{data:await campaigns(env)});
   if(method==='POST'&&!target)return json(await saveCampaign(env,actor,await body(request,18000)),201);
   if(method==='PUT'&&target&&!action)return json(await saveCampaign(env,actor,await body(request,18000),target));
