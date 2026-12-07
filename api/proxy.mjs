@@ -137,6 +137,7 @@ export default async function handler(req, res) {
   const requestUrl = new URL(req.url || '/', `https://${host}`);
   const path = requestUrl.searchParams.get('__proxy_path') || '';
   requestUrl.searchParams.delete('__proxy_path');
+  if (path.startsWith('admin/') && host !== 'admin.git-wrapped.thispage.xyz') return json(res, 404, { error: 'Not found.' });
   if (path === 'admin/login') return login(req, res, host, process.env);
   if (path === 'admin/logout') return logout(req, res, host);
 

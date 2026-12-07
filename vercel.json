@@ -3,6 +3,18 @@
   "outputDirectory": "dist/client",
   "redirects": [
     {
+      "source": "/admin",
+      "has": [{ "type": "host", "value": "git-wrapped.thispage.xyz" }],
+      "destination": "https://admin.git-wrapped.thispage.xyz/admin",
+      "permanent": false
+    },
+    {
+      "source": "/admin/:path*",
+      "has": [{ "type": "host", "value": "git-wrapped.thispage.xyz" }],
+      "destination": "https://admin.git-wrapped.thispage.xyz/admin/:path*",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [{ "type": "host", "value": "admin.git-wrapped.thispage.xyz" }],
       "destination": "/admin",
