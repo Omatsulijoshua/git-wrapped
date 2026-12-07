@@ -63,3 +63,8 @@ See [plan2.md](./plan2.md) for the full product roadmap. Advanced report jobs, h
 Open **Admin → Website appearance** (`/admin/appearance`). Choose **Classic** for the original design or **Rewind** for the redesign, then press **Use … for visitors**. Classic is the default. Both complete designs and their original logos are retained in `src/designs/` and `public/brand/`.
 
 Owner-only preview links open each design without publishing it or recording landing-page engagement. A preview URL does not let an anonymous visitor override the published UI. The database setting applies when a visitor opens or refreshes a public page; existing open pages keep their UI until refreshed. Admin styling does not change. Publishing is audited, permission/CSRF checked, and rejects stale changes from another session. Mobile usability improvements remain available with either design.
+
+
+## Advertiser reports
+
+Open a published campaign and use **Advertiser report** to create a private link. Copy it to the advertiser; the page shows retained views, clicks, click rate, campaign status, and a recent activity chart. Advertisers can download a 1080 × 1920 portrait PNG for a status post. Anyone with the link can view that campaign’s report. Replace the link to invalidate the old one, or revoke it to disable sharing. Only a SHA-256 token hash is stored; the raw link is returned once when created.
