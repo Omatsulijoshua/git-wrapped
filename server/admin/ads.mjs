@@ -36,7 +36,20 @@ export async function campaignAction(env,actor,campaignId,action,input){
 export async function chooseAd(env,ctx,placement,edition,runId=null){
   if(!ctx.config.placements?.[placement])return null;const time=now(),candidates=await rows(env,"SELECT c.*,r.payload FROM campaigns c JOIN creative_revisions r ON r.id=c.published_revision WHERE c.status='active' AND (c.starts_at IS NULL OR c.starts_at<=?) AND (c.ends_at IS NULL OR c.ends_at>?) ORDER BY c.priority DESC,c.id",time,time),eligible=[];
   for(const candidate of candidates){const creative=parse(candidate.payload,{});if(!creative.placements?.includes(placement)||!creative.editions?.includes(edition))continue;const count=await one(env,'SELECT COUNT(*) AS count FROM ad_deliveries WHERE visitor_id=? AND campaign_id=? AND created_at>=?',ctx.visitorId,candidate.id,new Date(Date.now()-86400000).toISOString());if(count.count>=creative.frequencyCap)continue;eligible.push({...candidate,creative})}
-  if(!eligible.length)return null;const priority=eligible[0].priority,pool=eligible.filter(c=>c.priority===priority),weight=pool.reduce((n,c)=>n+c.weight,0),hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ctx.visitorId+':'+(runId||ctx.sessionId)+':'+placement)));let ticket=((hash[0]*256+hash[1])/65536)*weight;let selected=pool.at(-1);for(const item of pool){ticket-=item.weight;if(ticket<0){selected=item;break}}
+  if(!eligible.length)return null;
+  const priority=eligible[0].priority,pool=eligible.filter(c=>c.priority===priority),poolIds=new Set(pool.map(c=>c.id));
+
+  // A visitor advances through the current pool only after an ad impression is recorded.
+  // Reset the local cycle whenever every eligible campaign has been seen once.
+  const history=await rows(env,"SELECT d.campaign_id FROM events e JOIN ad_deliveries d ON d.id=e.delivery_id WHERE e.kind='ad_impression' AND e.visitor_id=? AND d.placement=? ORDER BY e.created_at,e.id",ctx.visitorId,placement),seen=new Set();
+  for(const item of history){if(!poolIds.has(item.campaign_id))continue;seen.add(item.campaign_id);if(seen.size===pool.length)seen.clear()}
+  let poolForVisitor=pool.filter(c=>!seen.has(c.id));if(!poolForVisitor.length)poolForVisitor=pool;
+
+  // Keep campaign shares close to their configured weights. The default weight of 1
+  // gives equal rotation; weighting is applied only among ads still due for this visitor.
+  const totals=await rows(env,"SELECT d.campaign_id,COUNT(*) AS impressions FROM ad_deliveries d JOIN events e ON e.delivery_id=d.id AND e.kind='ad_impression' WHERE d.placement=? GROUP BY d.campaign_id",placement),counts=new Map(totals.map(item=>[item.campaign_id,item.impressions]));
+  const lowestShare=Math.min(...poolForVisitor.map(c=>(counts.get(c.id)||0)/Math.max(1,c.weight))),sharePool=poolForVisitor.filter(c=>(counts.get(c.id)||0)/Math.max(1,c.weight)===lowestShare);
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ctx.visitorId+':'+(runId||ctx.sessionId)+':'+placement))),ticket=((hash[0]*256+hash[1])/65536)*sharePool.length,selected=sharePool[Math.min(sharePool.length-1,Math.floor(ticket))];
   const deliveryId=id();await execute(env,'INSERT INTO ad_deliveries(id,campaign_id,revision_id,placement,visitor_id,run_id,created_at) VALUES(?,?,?,?,?,?,?)',deliveryId,selected.id,selected.published_revision,placement,ctx.visitorId,runId,time);
   return{...selected.creative,campaignId:selected.id,revisionId:selected.published_revision,deliveryId,placement,mediaUrl:selected.creative.mediaId?'/api/media/'+selected.creative.mediaId:null,clickUrl:'/api/ads/click/'+deliveryId};
 }

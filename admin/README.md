@@ -7,7 +7,7 @@ Open `/admin` on the admin hostname. The Vercel deployment supports owner sign-i
 - Overview: daily and all-time visitors, signed-in accounts, GitHub profiles used, story counts, completions, downloads, sharing, active sessions, trends, funnels, and device/source/country breakdowns.
 - Searchable profile and account directories, aliases, daily activity, and story history.
 - Story library with original data snapshots, captured prior-year data, pinned ad revisions, recorded preferences, event timelines, and a preview that excludes engagement and ad metrics.
-- Campaign drafts, shared creative preview, immutable publishing, rollback, pause/resume/archive, scheduling, priority, weighted rotation, visitor frequency caps, and placement switches.
+- Campaign drafts, shared creative preview, immutable publishing, rollback, pause/resume/archive, scheduling, priority, even impression rotation with optional share weights, visitor no-repeat cycles, frequency caps, and placement switches.
 - PNG/JPEG uploads, campaign performance, sponsorship inquiry inbox and review notes.
 - Owner, analyst, ads manager, and viewer roles; verified-email teammate access; last-owner protection; server authorization, CSRF protection, signed visitor cookies, rate limits, and audit records.
 - Settings, bounded CSV export pages, retention cleanup, and platform health.
@@ -23,7 +23,7 @@ A deliberate story intent creates one run, including on retries and refresh with
 ## Advertising workflow
 
 1. Open Campaigns and create a draft. Add an advertiser, headline, description, HTTPS destination, CTA, colors, optional uploaded image, placements, and editions.
-2. Set schedule, priority, rotation weight, daily visitor delivery cap, duration and skip delay. Schedule inputs use Africa/Lagos.
+2. Set schedule, priority, share weight (1 gives equal delivery), daily visitor delivery cap, duration and skip delay. Eligible ads rotate per visitor so a repeat waits until the visitor has seen the other eligible ads. Schedule inputs use Africa/Lagos.
 3. Save the draft and inspect the shared creative preview.
 4. Publish. Draft edits remain private until published. Publishing creates a new immutable revision; earlier story snapshots retain their recorded revision.
 5. Pause for an emergency stop or archive to retire. A story checks delivery status when entering an ad; clicks also check status. A creative already visible can remain on screen until the next transition.
